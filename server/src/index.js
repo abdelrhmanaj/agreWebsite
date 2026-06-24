@@ -33,6 +33,7 @@ app.use(helmet());
 app.use(cors({ origin: process.env.CLIENT_URL || "http://localhost:5173", credentials: true }));
 app.use(express.json({ limit: "2mb" }));
 app.use("/uploads", express.static(path.resolve(__dirname, "../uploads")));
+app.use(express.static(path.resolve(__dirname, "../../client/dist")));
 app.use(morgan("dev"));
 app.use(rateLimit({ windowMs: 60_000, max: 120 }));
 
@@ -48,6 +49,11 @@ app.use("/api/engineers", engineerRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/services", serviceRoutes);
 app.use("/api/admin", adminRoutes);
+
+app.get("*", (_req, res) => {
+  res.sendFile(path.resolve(__dirname, "../../client/dist/index.html"));
+});
+
 app.use(notFound);
 app.use(errorHandler);
 
